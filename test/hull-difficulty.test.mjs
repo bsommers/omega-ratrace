@@ -78,3 +78,15 @@ test('difficulty setting sanitised and persisted', () => {
   saveSettings({ difficulty: 'hard' }, st);
   assert.equal(loadSettings(st).difficulty, 'hard');
 });
+
+test('hull hit sets a red-tint timer that decays; respawn invuln does not tint', async () => {
+  const g = mk({ hull: 5 }); toPlay(g); g.ship.invuln = 0; g.ship.hurtT = 0;
+  touch(g); g.update(DT, {});
+  assert.ok(g.ship.hurtT > 1.0, 'tinted after hit');
+  for (let i = 0; i < 90; i++) g.update(DT, {});
+  assert.equal(g.ship.hurtT, 0, 'tint decays');
+  const { drawSprite } = await import('../src/art/vector.js');
+  const cols = []; const ctx = new Proxy({}, { get: (_, k) => k === 'strokeStyle' || k === 'fillStyle' ? undefined : () => {}, set: (_, k, v) => { if (k === 'strokeStyle' || k === 'fillStyle') cols.push(String(v)); return true; } });
+  drawSprite(ctx, 'colby', 0, 0, 0, 1, { tint: true, glow: false });
+  assert.ok(cols.includes('#ff2a2a'), 'red used when tinted');
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Colby turns red for the 1.2 s of invulnerability after a hull hit (replaces the blink during that window).
+
 ## 0.2.0 - 2026-11-20
 
 - Hull: Colby now survives several hits per life. A damaging contact costs 1 hull (the Death Rat costs 2), grants 1.2 s of invulnerability, knocks Colby back and destroys only bullets, mines and crumbs (mice and rats bounce off). Hull 0 loses a life; hull refills on respawn; tuna restores 1 hull.

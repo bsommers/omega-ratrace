@@ -116,8 +116,9 @@ export function createRenderer(canvas, { bus, settings } = {}) {
     const s = game && game.ship;
     if (s && s.alive !== false && game.state !== 'dying' && game.state !== 'gameover') {
       const [x, y] = pos(s, alpha);
-      const blink = s.invuln > 0 && Math.floor(time * 12) % 2 === 0;
-      sprite(c, 'colby', x, y, s.angle || 0, 1, { t: time, thrust: s.thrusting ? 1 : 0, blink, glow: true });
+      const tint = s.hurtT > 0; // red while recovering from a hull hit
+      const blink = !tint && s.invuln > 0 && Math.floor(time * 12) % 2 === 0;
+      sprite(c, 'colby', x, y, s.angle || 0, 1, { t: time, thrust: s.thrusting ? 1 : 0, blink, tint, glow: true });
     }
     particles.draw(c);
   }

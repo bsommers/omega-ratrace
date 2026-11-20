@@ -21,6 +21,7 @@ export function updateShip(g, dt, input, canFire) {
   const s = g.ship, T = TUNING.ship;
   if (!s.alive) return;
   if (s.invuln > 0) s.invuln = Math.max(0, s.invuln - dt);
+  if (s.hurtT > 0) s.hurtT = Math.max(0, s.hurtT - dt);
   s.cool = Math.max(0, s.cool - dt);
   if (input.aim != null && Number.isFinite(input.aim)) {
     const d = wrapPi(input.aim - s.angle), m = T.aimRate * dt;

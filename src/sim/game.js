@@ -220,7 +220,7 @@ export function createGame(opts = {}) {
     if (e.kind === 'mine' || e.kind === 'ebullet' || e.kind === 'crumb') { if (e.kind === 'mine') g.kill(e, 'ship'); else e.dead = true; }
     else { const sp = Math.max(Math.hypot(e.vx, e.vy), 60); e.vx = -nx * sp; e.vy = -ny * sp; e.x -= nx * 4; e.y -= ny * 4; }
     if (g.hull <= 0) { killShip(g, e.kind); return true; }
-    sh.invuln = HULL_INVULN;
+    sh.invuln = HULL_INVULN; sh.hurtT = HULL_INVULN; // hurtT drives the red hit tint
     sh.vx += nx * 140; sh.vy += ny * 140;
     g.sfx('hit', sh.x, sh.y); g.fx('spark', sh.x, sh.y, { n: 8 });
     g.shakeScreen(6, 0.25);

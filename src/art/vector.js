@@ -36,7 +36,7 @@ function dot(ctx, x, y, r, color) { const f = ctx.fillStyle; ctx.fillStyle = col
 // ---- sprites (local space, facing +x) --------------------------------------------------------
 function colbyHead(ctx, o, big) {
   const t = o.t || 0, th = Math.max(0, Math.min(1, o.thrust || 0));
-  const c = o.color || P.colby, w = o.hurt > 0.5 ? '#ffffff' : P.colbyWhite;
+  const c = o.tint ? '#ff2a2a' : o.color || P.colby, w = o.tint ? '#ffb4b4' : o.hurt > 0.5 ? '#ffffff' : P.colbyWhite;
   if (th > 0) { // tail = thrust flame behind
     const L = 8 + 14 * th + Math.sin(t * 40) * 2.5 * th;
     style(ctx, '#ffd23f', 1.8, o.glow !== false, 10);
