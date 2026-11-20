@@ -120,7 +120,7 @@ function frame(now) {
   const g = screens.mode === 'title' ? demo : game;
   const t = performance.now() / 1000;
   renderer.draw(g, acc / TICK, {
-    hud: (ctx) => { if ((screens.mode === 'play' || screens.mode === 'pause' || screens.mode === 'options') && game) hud.draw(ctx, game, t); },
+    hud: (ctx, vic) => { const m = screens.mode; if ((m === 'play' || m === 'pause' || m === 'options') && game) hud.draw(ctx, game, t, { vic, quiet: m !== 'play' }); },
     screens: (ctx) => {
       screens.draw(ctx, t);
       if (P.debug) drawText(ctx, `FPS ${fps.toFixed(0)} ENTS ${g ? g.ents.length : 0} ${screens.mode}`, 4, H - 10, { scale: 1, color: '#7df9ff' });

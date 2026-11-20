@@ -24,30 +24,32 @@ export function createHud(bus) {
     st.scoreBump = Math.max(0, st.scoreBump - dt); st.comboFlash = Math.max(0, st.comboFlash - dt);
   }
   function reset() { st.banner = null; st.popups = []; st.taunt = null; }
-  function draw(ctx, game, t = 0) { drawHud(ctx, game, t, st); }
+  function draw(ctx, game, t = 0, o = {}) { drawHud(ctx, game, t, st, o); }
   return { update, draw, reset, state: st, dispose() { offs.forEach((f) => f && f()); } };
 }
 
-export function drawHud(ctx, game, t = 0, st = {}) {
+export function drawHud(ctx, game, t = 0, st = {}, o = {}) {
   if (!game) return;
+  const vic = !!o.vic, quiet = !!o.quiet; // vic: 232x130 target needs big text; quiet: paused/options hide transient overlays
   ctx.save();
   const bump = st.scoreBump > 0 ? 1 : 0;
-  drawText(ctx, pad(game.score), 12, 8, { scale: 2, color: bump ? '#ffffff' : PALETTE.text });
-  drawText(ctx, 'HI ' + pad(Math.max(game.hiscore || 0, game.score || 0)), W / 2, 8, { scale: 1, color: PALETTE.dim, align: 'center' });
-  drawText(ctx, 'WAVE ' + (game.wave || 1), W - 12, 8, { scale: 2, color: PALETTE.wall, align: 'right' });
+  const big = vic ? 7 : 2;
+  drawText(ctx, pad(game.score), 12, 8, { scale: big, color: bump ? '#ffffff' : PALETTE.text });
+  if (!vic) drawText(ctx, 'HI ' + pad(Math.max(game.hiscore || 0, game.score || 0)), W / 2, 8, { scale: 1, color: PALETTE.dim, align: 'center' });
+  drawText(ctx, 'WAVE ' + (game.wave || 1), W - 12, 8, { scale: big, color: PALETTE.wall, align: 'right' });
   // lives (Colby icons) under score
   const lives = Math.max(0, game.lives || 0);
-  for (let i = 0; i < Math.min(lives, 9); i++) drawSprite(ctx, 'colby_icon', 20 + i * 20, 36, -Math.PI / 2, 0.8, { t });
+  for (let i = 0; i < Math.min(lives, 9); i++) drawSprite(ctx, 'colby_icon', (vic ? 30 : 20) + i * (vic ? 40 : 20), vic ? 90 : 36, -Math.PI / 2, vic ? 1.6 : 0.8, { t });
   // bombs (yarn icons) under wave
   const bombs = Math.max(0, game.bombs || 0);
-  for (let i = 0; i < Math.min(bombs, 5); i++) drawSprite(ctx, 'yarn', W - 20 - i * 20, 36, 0, 0.8, { t });
+  for (let i = 0; i < Math.min(bombs, 5); i++) drawSprite(ctx, 'yarn', W - (vic ? 30 : 20) - i * (vic ? 40 : 20), vic ? 90 : 36, 0, vic ? 1.6 : 0.8, { t });
   // combo
   if ((game.comboMult || 1) > 1 && game.combo > 0) {
     const s = 2 + (st.comboFlash > 0 ? 1 : 0);
     drawText(ctx, `COMBO x${game.comboMult}`, W / 2, H - 22, { scale: s, color: PALETTE.cheese, align: 'center' });
   }
   // popups
-  for (const p of st.popups || []) {
+  for (const p of quiet ? [] : st.popups || []) {
     ctx.globalAlpha = Math.max(0, 1 - p.t);
     drawText(ctx, p.text, p.x, p.y - p.t * 30, { scale: 1, color: p.color, align: 'center' });
   }
@@ -59,16 +61,16 @@ export function drawHud(ctx, game, t = 0, st = {}) {
     if (Math.floor(t * 4) % 2 === 0) drawText(ctx, hunting ? '!! DEATH RAT !!' : 'DEATH RAT INCOMING', W / 2, H - 44, { scale: 2, color: PALETTE.death, align: 'center' });
   }
   // banner
-  const b = st.banner;
+  const b = quiet ? null : st.banner;
   if (b) {
     const k = Math.min(1, b.t / 0.25, (b.dur - b.t) / 0.3 + 0.001);
     ctx.globalAlpha = Math.max(0, Math.min(1, k));
-    drawText(ctx, b.text, W / 2, 90 - (1 - Math.min(1, k)) * 10, { scale: measureText(b.text, 4) > W - 40 ? 3 : 4, color: PALETTE.cheese, align: 'center' });
+    drawText(ctx, b.text, W / 2, 90 - (1 - Math.min(1, k)) * 10, { scale: vic ? 8 : measureText(b.text, 4) > W - 40 ? 3 : 4, color: PALETTE.cheese, align: 'center' });
     if (b.sub) drawText(ctx, b.sub, W / 2, 128, { scale: 2, color: PALETTE.text, align: 'center' });
     ctx.globalAlpha = 1;
   }
   // taunt speech bubble
-  const ta = st.taunt;
+  const ta = quiet ? null : st.taunt;
   if (ta) {
     const w = measureText(ta.text, 1).w ?? measureText(ta.text, 1);
     const tw = (typeof w === 'number' ? w : ta.text.length * 6) + 16, bx = W / 2 - tw / 2, by = H - 78;

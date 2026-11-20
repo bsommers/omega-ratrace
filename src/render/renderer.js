@@ -83,10 +83,16 @@ export function createRenderer(canvas, { bus, settings } = {}) {
     c.strokeRect(x - r, y - r, r * 2, r * 2); c.restore();
   }
 
-  function drawWorld(c, game, alpha, ui) {
+  function drawWorld(c, game, alpha, ui, isVic) {
     bg.draw(c, time);
     const hot = wallHot > 0;
-    if (art && art.drawMouseHole) art.drawMouseHole(c, time);
+    if (isVic) { // quantiser-friendly cheese box: yellow outline, dark interior, black holes
+      const bw = BOX.x1 - BOX.x0, bh = BOX.y1 - BOX.y0;
+      c.save(); c.fillStyle = '#000'; c.fillRect(BOX.x0, BOX.y0, bw, bh);
+      c.strokeStyle = '#aa7449'; c.lineWidth = 3;
+      for (const [fx, fy, r] of [[0.2, 0.3, 12], [0.7, 0.25, 9], [0.5, 0.7, 14], [0.85, 0.75, 8]]) { c.beginPath(); c.arc(BOX.x0 + fx * bw, BOX.y0 + fy * bh, r, 0, 6.2832); c.stroke(); }
+      c.strokeStyle = '#bfce72'; c.lineWidth = 6; c.strokeRect(BOX.x0, BOX.y0, bw, bh); c.restore();
+    } else if (art && art.drawMouseHole) art.drawMouseHole(c, time);
     else { c.save(); c.strokeStyle = PALETTE.box; c.lineWidth = 2; c.strokeRect(BOX.x0, BOX.y0, BOX.x1 - BOX.x0, BOX.y1 - BOX.y0); c.restore(); }
     if (art && art.drawWallRect) art.drawWallRect(c, 0, 0, W, H, time, hot ? { color: PALETTE.wallHot, hot: true } : {});
     else { c.save(); c.strokeStyle = hot ? PALETTE.wallHot : PALETTE.wall; c.lineWidth = 2; c.strokeRect(1, 1, W - 2, H - 2); c.restore(); }
@@ -133,11 +139,11 @@ export function createRenderer(canvas, { bus, settings } = {}) {
       sx = Math.sin(time * 97.3) * m; sy = Math.cos(time * 83.1) * m;
     }
     c.translate(sx, sy);
-    drawWorld(c, game, alpha, ui);
+    drawWorld(c, game, alpha, ui, !!ov);
     c.restore();
     c.save(); c.setTransform(sc, 0, 0, sc, tx, ty); c.beginPath(); c.rect(0, 0, W, H); c.clip();
     overlay(c);
-    if (ui) { if (typeof ui.screens === 'function') ui.screens(c); if (typeof ui.hud === 'function') ui.hud(c); }
+    if (ui) { if (typeof ui.screens === 'function') ui.screens(c); if (typeof ui.hud === 'function') ui.hud(c, !!ov); }
     c.restore();
   }
 
