@@ -68,10 +68,12 @@ export function createScreens({ settings, hi, bus, cb = {} } = {}) {
         break;
       case 'play':
         if (a === 'pause') S.pauseGame();
+        else if (ch === 'O') { S.pauseGame(); S.setMode('options'); }
         break;
       case 'pause': case 'options': {
         const m = S.mode === 'pause' ? pauseMenu : optMenu;
         if (a === 'pause' || a === 'back') { sfx('menu_select'); if (S.mode === 'pause') S.resume(); else S.back(); break; }
+        if (ch === 'O' && S.mode === 'pause') { sfx('menu_select'); S.setMode('options'); break; }
         const r = menuAction(m, a);
         if (r) sfx(r === 'select' ? 'menu_select' : 'menu_move');
         break;

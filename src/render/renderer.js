@@ -84,7 +84,7 @@ export function createRenderer(canvas, { bus, settings } = {}) {
   }
 
   function drawWorld(c, game, alpha, ui, isVic) {
-    bg.draw(c, time);
+    if (isVic) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); } else bg.draw(c, time); // VIC: plain black (moon/stars quantise to blobs)
     const hot = wallHot > 0;
     if (isVic) { // quantiser-friendly cheese box: yellow outline, dark interior, black holes
       const bw = BOX.x1 - BOX.x0, bh = BOX.y1 - BOX.y0;

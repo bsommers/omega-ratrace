@@ -42,7 +42,7 @@ export function drawHud(ctx, game, t = 0, st = {}, o = {}) {
   for (let i = 0; i < Math.min(lives, 9); i++) drawSprite(ctx, 'colby_icon', (vic ? 30 : 20) + i * (vic ? 40 : 20), vic ? 90 : 36, -Math.PI / 2, vic ? 1.6 : 0.8, { t });
   // bombs (yarn icons) under wave
   const bombs = Math.max(0, game.bombs || 0);
-  for (let i = 0; i < Math.min(bombs, 5); i++) drawSprite(ctx, 'yarn', W - (vic ? 30 : 20) - i * (vic ? 40 : 20), vic ? 90 : 36, 0, vic ? 1.6 : 0.8, { t });
+  for (let i = 0; i < Math.min(bombs, 5); i++) drawSprite(ctx, 'yarn', W - (vic ? 30 : 20) - i * (vic ? 40 : 20), vic ? 90 : 36, 0, vic ? 1.6 : 0.8, vic ? { t, color: '#ffe14d', glow: false } : { t });
   // combo
   if ((game.comboMult || 1) > 1 && game.combo > 0) {
     const s = 2 + (st.comboFlash > 0 ? 1 : 0);
@@ -65,7 +65,7 @@ export function drawHud(ctx, game, t = 0, st = {}, o = {}) {
   if (b) {
     const k = Math.min(1, b.t / 0.25, (b.dur - b.t) / 0.3 + 0.001);
     ctx.globalAlpha = Math.max(0, Math.min(1, k));
-    drawText(ctx, b.text, W / 2, 90 - (1 - Math.min(1, k)) * 10, { scale: vic ? 8 : measureText(b.text, 4) > W - 40 ? 3 : 4, color: PALETTE.cheese, align: 'center' });
+    drawText(ctx, b.text, W / 2, 90 - (1 - Math.min(1, k)) * 10, { scale: vic ? Math.max(2, Math.min(8, Math.floor((W - 24) / measureText(b.text, 1)))) : measureText(b.text, 4) > W - 40 ? 3 : 4, color: PALETTE.cheese, align: 'center' });
     if (b.sub) drawText(ctx, b.sub, W / 2, 128, { scale: 2, color: PALETTE.text, align: 'center' });
     ctx.globalAlpha = 1;
   }
