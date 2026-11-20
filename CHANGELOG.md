@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-11-20
+
+- Pressing O during play now pauses and opens Options (it already worked on the title screen); O in the pause menu opens Options too.
+- VIC-20 mode: the background cheese-moon and stars no longer quantise into a red blob (plain black backdrop), the HUD yarn-bomb icon is a solid yellow ball, and the wave banner scales to fit the screen.
+- Wave banner, popups and taunts are hidden while paused or in Options.
+
 ## 0.1.0 - 2026-11-20
 
 First release.
