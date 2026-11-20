@@ -1,0 +1,38 @@
+name: release
+# On a v* tag: test, build, smoke the SHIPPED single file, attach it plus SHA256SUMS to a GitHub Release.
+# Only first-party actions (checkout, setup-node) + the preinstalled gh CLI.
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit tests
+        run: npm test
+      - name: Import check
+        run: npm run lint:imports
+      - name: Build web (bundle + single file)
+        run: node tools/build-web.mjs
+      - name: Smoke single-file build (file:// in headless Chrome)
+        run: tools/smoke_web.sh "$PWD/dist/omega-ratrace.html"
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          cp dist/omega-ratrace.html "release/omega-ratrace-${GITHUB_REF_NAME#v}.html"
+          (cd release && sha256sum omega-ratrace-*.html > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: omega-ratrace-${{ github.ref_name }}
+          path: release/*
+          if-no-files-found: error
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --title "Omega Ratrace $GITHUB_REF_NAME" --generate-notes

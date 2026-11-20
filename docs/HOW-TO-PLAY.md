@@ -64,8 +64,15 @@ The options menu (reached from the pause menu) sets:
 - Master, sound-effect and music volumes
 - CRT filter on or off (default on)
 - Autofire and mute
+- VIC-20 mode on or off (also the **V** key)
 
 Settings are saved in your browser's local storage.
+
+### VIC-20 retro mode
+
+Press **V** (or use the options row) to draw the whole game, HUD and menus included, at a low 232x130 resolution restricted to the 16-colour VIC-I palette, then scale it up with hard pixel edges. The CRT and glow effects are off in this mode. Gameplay is identical; only the rendering changes. The choice is saved.
+
+![VIC-20 mode](site/img/vic.png)
 
 ## URL options for testing
 
@@ -76,6 +83,7 @@ These are for demos and debugging. Append them to the game URL:
 - `?wave=N` starts at wave N.
 - `?bot=1` lets the autopilot play.
 - `?debug=1` shows FPS and entity count.
+- `?vic=1` starts in VIC-20 retro mode.
 
 Example: `index.html?autostart=1&seed=1`.
 

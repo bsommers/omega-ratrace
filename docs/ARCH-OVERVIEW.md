@@ -44,7 +44,7 @@ Each layer depends only on the layers below it and on `src/core`. The simulation
 | Path | Role |
 |---|---|
 | `index.html`, `style.css` | Page shell: a single full-window canvas and a footer. |
-| `src/main.js` | Boots the game, runs the fixed 1/60 s timestep with an accumulator, interpolates rendering, reads URL options (`autostart`, `seed`, `wave`, `bot`, `debug`). |
+| `src/main.js` | Boots the game, runs the fixed 1/60 s timestep with an accumulator, interpolates rendering, reads URL options (`autostart`, `seed`, `wave`, `bot`, `debug`, `vic`). |
 | `src/core/defs.js` | Frozen constants: `W=800`, `H=450`, the central `BOX`, `TUNING`, `KINDS`, `PALETTE`, `SPRITES`, `SFX`, `MUSIC`, `EVENTS`, `FX_TYPES`, `TAUNTS`. |
 | `src/core/events.js` | Tiny synchronous event bus. |
 | `src/core/rng.js` | Seeded random number generator. |
@@ -58,6 +58,7 @@ Each layer depends only on the layers below it and on `src/core`. The simulation
 | `src/sim/autopilot.js` | `createAutopilot()` returns `{ act(game) -> input }`. Used by the attract-mode title screen and `?bot=1`. |
 | `src/art/vector.js` | `drawSprite`, `drawWallRect`, `drawMouseHole`, `drawColbyPortrait`, `drawLogo`. |
 | `src/render/renderer.js` | `createRenderer(canvas, {bus, settings})`. Draws the playfield each frame from the game state; reads the CRT setting. |
+| `src/render/vic.js` | VIC-20 mode: 16-colour VIC-I palette, nearest-colour lookup table, 232x130 low-res target. The renderer draws the scene there, quantises it, and upscales it with nearest-neighbour. Toggled by `settings.vic`, the V key or `?vic=1`. |
 | `src/render/background.js` | Seeded backdrop behind the playfield. |
 | `src/render/particles.js` | Particle pool for `fx` events, capped at `MAX_PARTICLES = 1500`. |
 | `src/audio/audio.js` | `createAudio({bus, ctxFactory})`. Plays `sfx` and `music` events; mute and volumes come from settings. |
@@ -78,7 +79,7 @@ Each module has one owner in the swarm that built it. Ownership is in the layout
 
 ## Testing and tooling
 
-- `npm test` runs the `node:test` suites in `test/`.
+- `npm test` runs the `node:test` suites in `test/` (70 tests in 10 files at v0.1.0).
 - `npm run lint:imports` (`tools/check-imports.mjs`) checks that every import resolves and that the named export exists.
 - `tools/shot.mjs` drives headless Chrome for screenshots and smoke tests; `--strict` fails on console errors.
 - `tools/botplay.mjs` runs the autopilot over many seeds and reports waves, score and deaths.
