@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 - 2026-11-20
 
 - Colby turns red for the 1.2 s of invulnerability after a hull hit (replaces the blink during that window).
 
