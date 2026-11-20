@@ -38,7 +38,7 @@ Enemy cheese pellets hurt on contact. They die when they hit a wall and are clea
 
 ## Lives and dying
 
-You start with **3 lives**. Touching an enemy, a cheese pellet or an armed mine, or a Death Rat, destroys Colby. You respawn after a short death animation with a brief spell of invulnerability. The game ends when you run out of lives; then you enter your initials if the score qualifies.
+You start with **3 lives**. Colby has a **hull** of several hits per life, shown as cheese-wedge pips beside your lives (they flash red at 1 left). Touching an enemy, a cheese pellet or an armed mine costs 1 hull (the Death Rat costs 2), knocks you back and gives about 1.2 seconds of invulnerability. Pellets, mines and crumbs are destroyed by the hit; mice and rats bounce off. Tuna restores 1 hull. At 0 hull you lose a life and respawn with a full hull and a brief spell of invulnerability. You respawn after a short death animation with a brief spell of invulnerability. The game ends when you run out of lives; then you enter your initials if the score qualifies.
 
 ## Controls
 
@@ -83,6 +83,7 @@ These are for demos and debugging. Append them to the game URL:
 - `?wave=N` starts at wave N.
 - `?bot=1` lets the autopilot play.
 - `?debug=1` shows FPS and entity count.
+- `?difficulty=hard|normal|easy|kitten` sets the difficulty (HARD 3 hull hits, NORMAL 5, EASY 8, KITTEN 13); also an Options row.
 - `?vic=1` starts in VIC-20 retro mode.
 
 Example: `index.html?autostart=1&seed=1`.

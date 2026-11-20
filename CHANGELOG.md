@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Hull: Colby now survives several hits per life. A damaging contact costs 1 hull (the Death Rat costs 2), grants 1.2 s of invulnerability, knocks Colby back and destroys only bullets, mines and crumbs (mice and rats bounce off). Hull 0 loses a life; hull refills on respawn; tuna restores 1 hull.
+- Difficulty levels: HARD (3 hits), NORMAL (5, default), EASY (8), KITTEN (13). Options row DIFFICULTY, shown on the title screen, saved in settings, `?difficulty=` URL override.
+- HUD hull bar of cheese-wedge pips beside the lives (large and readable in VIC-20 mode); flashes red at 1 left. New `hull` event.
+
 ## 0.1.1 - 2026-11-20
 
 - Pressing O during play now pauses and opens Options (it already worked on the title screen); O in the pause menu opens Options too.

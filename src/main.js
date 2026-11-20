@@ -1,5 +1,5 @@
 // Omega Ratrace entry: wires sim, render, art, audio, input and UI (ARCHITECTURE.md §9).
-import { TICK, W, H } from './core/defs.js';
+import { TICK, W, H, DIFFICULTY, hullFor } from './core/defs.js';
 import { createBus } from './core/events.js';
 import { loadSettings, saveSettings, loadHi, saveHi, topScore } from './core/settings.js';
 import { createInput } from './core/input.js';
@@ -13,12 +13,13 @@ import { drawText } from './ui/font.js';
 
 const q = new URLSearchParams(location.search);
 const num = (k, d) => { const v = Number(q.get(k)); return q.has(k) && isFinite(v) ? v : d; };
-const P = { autostart: q.get('autostart') === '1', seed: num('seed', null), wave: Math.max(1, Math.floor(num('wave', 1))), bot: q.get('bot') === '1', debug: q.get('debug') === '1', vic: q.get('vic') === '1' };
+const P = { autostart: q.get('autostart') === '1', seed: num('seed', null), wave: Math.max(1, Math.floor(num('wave', 1))), bot: q.get('bot') === '1', debug: q.get('debug') === '1', vic: q.get('vic') === '1', difficulty: (q.get('difficulty') || '').toLowerCase() };
 
 const canvas = document.getElementById('game');
 const bus = createBus();
 const settings = loadSettings();
 if (P.vic) settings.vic = true;
+if (DIFFICULTY.some((d) => d.id === P.difficulty)) settings.difficulty = P.difficulty;
 let hi = loadHi();
 
 const renderer = createRenderer(canvas, { bus, settings });
@@ -37,7 +38,7 @@ function applySettings(s) {
 }
 
 let game = null, demo = null, paused = false, hitstop = 0, overT = -1, acc = 0, last = 0, fps = 60;
-const fresh = (b, o) => createGame({ bus: b, seed: P.seed ?? ((Date.now() ^ (Math.random() * 1e9)) >>> 0), hiscore: topScore(hi), ...o });
+const fresh = (b, o) => createGame({ bus: b, seed: P.seed ?? ((Date.now() ^ (Math.random() * 1e9)) >>> 0), hiscore: topScore(hi), hull: hullFor(settings.difficulty), ...o });
 function newDemo() { demo = fresh(demoBus, { seed: ((Date.now() / 7) | 0) % 9973 + 1, startWave: 1 + (Math.random() * 3 | 0) }); }
 
 const screens = createScreens({

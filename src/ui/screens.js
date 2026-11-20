@@ -1,7 +1,7 @@
 // Screen state machine: title / play / pause / options / initials / gameover. Node-importable (drawing needs a ctx only).
 // createScreens({ settings, hi, bus, cb }) -> { mode, action(a), update(dt), draw(ctx, t), onGameOver(score), toTitle(), ... }
 // cb: { start(), quit(), setPaused(bool), applySettings(settings), saveHi(list), fullscreen() }
-import { W, H, PALETTE } from '../core/defs.js';
+import { W, H, PALETTE, DIFFICULTY } from '../core/defs.js';
 import { hiRank, insertHi } from '../core/settings.js';
 import { drawText } from './font.js';
 import { createMenu, menuAction, drawMenu } from './menus.js';
@@ -23,6 +23,13 @@ export function createScreens({ settings, hi, bus, cb = {} } = {}) {
     { label: 'OPTIONS', act: () => S.setMode('options') },
     { label: 'QUIT', act: () => S.quitToTitle() },
   ]);
+  const diff = () => DIFFICULTY.find((d) => d.id === S.settings.difficulty) ?? DIFFICULTY[1];
+  const diffText = () => `${diff().label} (${diff().hull} HITS)`;
+  const cycleDiff = (d) => {
+    const i = DIFFICULTY.indexOf(diff());
+    S.settings.difficulty = DIFFICULTY[(i + d + DIFFICULTY.length) % DIFFICULTY.length].id; apply();
+  };
+  S.difficultyText = diffText;
   const optMenu = createMenu([
     { label: 'MASTER', value: () => pct(S.settings.master), adjust: (d) => step('master', d) },
     { label: 'SFX', value: () => pct(S.settings.sfx), adjust: (d) => step('sfx', d) },
@@ -31,6 +38,7 @@ export function createScreens({ settings, hi, bus, cb = {} } = {}) {
     { label: 'AUTOFIRE', value: () => (S.settings.autofire ? 'ON' : 'OFF'), adjust: () => toggle('autofire') },
     { label: 'MUTE', value: () => (S.settings.mute ? 'ON' : 'OFF'), adjust: () => toggle('mute') },
     { label: 'VIC-20 MODE', value: () => (S.settings.vic ? 'ON' : 'OFF'), adjust: () => toggle('vic') },
+    { label: 'DIFFICULTY', value: diffText, adjust: (d) => cycleDiff(d) },
     { label: 'FULLSCREEN', act: () => cb.fullscreen && cb.fullscreen() },
     { label: 'BACK', act: () => S.back() },
   ]);
@@ -115,6 +123,7 @@ export function createScreens({ settings, hi, bus, cb = {} } = {}) {
         drawLogo(ctx, W / 2, 24, t);
         drawColbyPortrait(ctx, 150, 250, 1, t);
         hiTable(ctx, 640, 150, false, t);
+        drawText(ctx, 'DIFFICULTY: ' + diffText(), W / 2, 352, { scale: 1, color: PALETTE.wall, align: 'center' });
         if (Math.floor(t * 2.5) % 2 === 0) drawText(ctx, 'PRESS FIRE', W / 2, 380, { scale: 3, color: PALETTE.cheese, align: 'center' });
         drawText(ctx, 'ARROWS/WASD MOVE  SPACE FIRE  X BOMB  P PAUSE  O OPTIONS', W / 2, 420, { scale: 1, color: PALETTE.dim, align: 'center' });
         break;

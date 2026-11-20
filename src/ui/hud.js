@@ -40,6 +40,19 @@ export function drawHud(ctx, game, t = 0, st = {}, o = {}) {
   // lives (Colby icons) under score
   const lives = Math.max(0, game.lives || 0);
   for (let i = 0; i < Math.min(lives, 9); i++) drawSprite(ctx, 'colby_icon', (vic ? 30 : 20) + i * (vic ? 40 : 20), vic ? 90 : 36, -Math.PI / 2, vic ? 1.6 : 0.8, { t });
+  // hull bar: cheese-wedge pips right of the lives
+  const hm = Math.max(1, game.hullMax || 0), hl = Math.max(0, game.hull ?? hm);
+  if (game.hullMax) {
+    const pw = vic ? Math.min(26, Math.floor(330 / hm) - 3) : 9, ph = vic ? 22 : 9, gap = vic ? 3 : 2;
+    const x0 = vic ? 12 : 12 + Math.min(lives, 9) * 20 + 14, y0 = vic ? 128 : 32;
+    const warn = hl === 1 && Math.floor(t * 5) % 2 === 0;
+    for (let i = 0; i < hm; i++) {
+      const x = x0 + i * (pw + gap), on = i < hl;
+      ctx.beginPath(); ctx.moveTo(x, y0 + ph); ctx.lineTo(x + pw, y0 + ph); ctx.lineTo(x + pw, y0 + 2); ctx.closePath();
+      if (on) { ctx.fillStyle = hl === 1 ? (warn ? '#ff2d55' : '#ff8a8a') : PALETTE.cheese; ctx.fill(); }
+      ctx.strokeStyle = on ? '#fff3cf' : PALETTE.dim; ctx.lineWidth = vic ? 2 : 1; ctx.stroke();
+    }
+  }
   // bombs (yarn icons) under wave
   const bombs = Math.max(0, game.bombs || 0);
   for (let i = 0; i < Math.min(bombs, 5); i++) drawSprite(ctx, 'yarn', W - (vic ? 30 : 20) - i * (vic ? 40 : 20), vic ? 90 : 36, 0, vic ? 1.6 : 0.8, vic ? { t, color: '#ffe14d', glow: false } : { t });

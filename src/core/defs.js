@@ -32,6 +32,15 @@ export const KINDS = Object.freeze({
   ebullet:   { r: 4,  hp: 1, score: 0,    speed: 210, desc: 'Enemy cheese pellet' },
 });
 
+// Difficulty levels: hull = damaging hits Colby survives per life.
+export const DIFFICULTY = Object.freeze([
+  { id: 'hard', label: 'HARD', hull: 3 }, { id: 'normal', label: 'NORMAL', hull: 5 },
+  { id: 'easy', label: 'EASY', hull: 8 }, { id: 'kitten', label: 'KITTEN', hull: 13 },
+]);
+export const DEFAULT_DIFFICULTY = 'normal';
+export const hullFor = (id) => (DIFFICULTY.find((d) => d.id === id) ?? DIFFICULTY[1]).hull;
+export const HULL_INVULN = 1.2;
+
 export const SPRITES = Object.freeze(['colby', 'colby_icon', 'hairball', 'mouse', 'rat', 'commander', 'mine', 'deathrat', 'ebullet', 'tuna', 'yarn']);
 
 export const SFX = Object.freeze(['thrust', 'fire', 'bounce', 'hit', 'boom_small', 'boom_big', 'mine_burst', 'ebullet', 'pickup', 'bomb', 'death',
@@ -40,7 +49,7 @@ export const MUSIC = Object.freeze(['title', 'wave_a', 'wave_b', 'gameover', 'hi
 
 // Event bus types (bus.emit(type, payload)); sim emits, render/audio/ui subscribe.
 export const EVENTS = Object.freeze(['sfx', 'music', 'fx', 'shake', 'flash', 'hitstop', 'popup', 'wave', 'banner', 'score', 'life', 'bombs',
-  'combo', 'gameover', 'pause', 'taunt']);
+  'combo', 'gameover', 'pause', 'taunt', 'hull']);
 export const FX_TYPES = Object.freeze(['boom_small', 'boom_big', 'crumbs', 'spark', 'ring', 'thrust', 'trail', 'launch', 'confetti']);
 
 export const TAUNTS = Object.freeze(['SQUEAK!', 'CATCH ME IF YOU CAN', 'CHEESE IS MINE', 'NOT THE LASER POINTER!', 'MEOW MEOW MEOW', 'RATS IN SPACE',

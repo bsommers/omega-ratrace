@@ -58,7 +58,7 @@ test('maxShots limits live hairballs', () => {
 });
 
 test('death, respawn with invuln, then gameover', () => {
-  const g = mk(); toPlay(g); g.schedule = []; g.ents.length = 0;
+  const g = mk({ hull: 1 }); toPlay(g); g.schedule = []; g.ents.length = 0;
   const lives = g.lives;
   g.spawn('mouse', { x: g.ship.x, y: g.ship.y });
   g.update(DT, {});

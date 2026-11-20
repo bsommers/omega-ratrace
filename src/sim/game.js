@@ -1,5 +1,5 @@
 // Omega Ratrace simulation core. Pure logic, deterministic, no DOM. See ARCHITECTURE.md section 4.
-import { W, H, BOX, TUNING, KINDS, TAUNTS } from '../core/defs.js';
+import { W, H, BOX, TUNING, KINDS, TAUNTS, HULL_INVULN } from '../core/defs.js';
 import { createRng } from '../core/rng.js';
 import { createBus } from '../core/events.js';
 import { makeShip, respawnShip, updateShip, killShip } from './player.js';
@@ -20,6 +20,7 @@ const PICKUPS = new Set(['tuna']);
 
 export function createGame(opts = {}) {
   const { seed = 1, startWave = 1, behaviors = null, buildWave = null, hiscore = 0 } = opts;
+  const hullMax = Math.max(1, Math.floor(Number(opts.hull) || 5));
   const bus = opts.bus ?? createBus();
   const BEH = behaviors ?? BEHAVIORS_EXT ?? {};
   const mkWave = buildWave ?? buildWaveExt ?? fallbackWave;
@@ -28,7 +29,7 @@ export function createGame(opts = {}) {
   const g = {
     t: 0, tickN: 0, state: 'intro', stateT: 0, wave: 0, waveT: 0, ents: [], nextId: 1, paused: false,
     ship: makeShip(), lives: TUNING.lives, bombs: TUNING.ship.bombs, shake: 0, rng, bus, schedule: [], schedIdx: 0,
-    deathRatSpawned: false, waveBonus: 0,
+    deathRatSpawned: false, waveBonus: 0, hull: hullMax, hullMax,
   };
   initScore(g, hiscore);
 
@@ -198,17 +199,34 @@ export function createGame(opts = {}) {
         if (e.kind === 'tuna') {
           e.dead = true; addScore(g, KINDS.tuna.score);
           if (g.bombs < 3) { g.bombs++; bus.emit('bombs', { n: g.bombs }); }
-          g.sfx('pickup', e.x, e.y); g.popup('TUNA! +BOMB', e.x, e.y - 10, '#7df9ff');
+          if (g.hull < g.hullMax) { g.hull++; bus.emit('hull', { hull: g.hull, max: g.hullMax }); }
+          g.sfx('pickup', e.x, e.y); g.popup('TUNA! +BOMB +HULL', e.x, e.y - 10, '#7df9ff');
         }
       } else if (e.team === 'enemy') {
         if (e.kind === 'mine' && e.t < 1) continue; // unarmed
         if (s.invuln > 0) continue;
-        if (e.kind === 'mine') g.kill(e, 'ship');
-        killShip(g, e.kind);
-        return;
+        if (hullHit(e)) return;
       }
     }
   }
+
+  /** Damaging contact: costs hull; returns true if the ship died (caller stops scanning). */
+  function hullHit(e) {
+    const dmg = e.kind === 'deathrat' ? 2 : 1;
+    let nx = s_().x - e.x, ny = s_().y - e.y; const d = Math.hypot(nx, ny) || 1; nx /= d; ny /= d;
+    const sh = s_();
+    g.hull = Math.max(0, g.hull - dmg);
+    bus.emit('hull', { hull: g.hull, max: g.hullMax });
+    if (e.kind === 'mine' || e.kind === 'ebullet' || e.kind === 'crumb') { if (e.kind === 'mine') g.kill(e, 'ship'); else e.dead = true; }
+    else { const sp = Math.max(Math.hypot(e.vx, e.vy), 60); e.vx = -nx * sp; e.vy = -ny * sp; e.x -= nx * 4; e.y -= ny * 4; }
+    if (g.hull <= 0) { killShip(g, e.kind); return true; }
+    sh.invuln = HULL_INVULN;
+    sh.vx += nx * 140; sh.vy += ny * 140;
+    g.sfx('hit', sh.x, sh.y); g.fx('spark', sh.x, sh.y, { n: 8 });
+    g.shakeScreen(6, 0.25);
+    return false;
+  }
+  const s_ = () => g.ship;
 
   function runSchedule() {
     while (g.schedIdx < g.schedule.length && g.schedule[g.schedIdx].at <= g.waveT) {
@@ -275,7 +293,7 @@ export function createGame(opts = {}) {
     g.ents = g.ents.filter((e) => !e.dead);
   };
 
-  bus.emit('life', { lives: g.lives }); bus.emit('bombs', { n: g.bombs });
+  bus.emit('life', { lives: g.lives }); bus.emit('hull', { hull: g.hull, max: g.hullMax }); bus.emit('bombs', { n: g.bombs });
   bus.emit('score', { score: 0, delta: 0, combo: 0 });
   beginWave(startWave);
   return g;

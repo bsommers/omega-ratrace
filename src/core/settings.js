@@ -1,8 +1,9 @@
+import { DIFFICULTY } from './defs.js';
 // Settings + hi-score persistence. Node-safe: every storage access is guarded; pass `storage` to inject a fake.
 export const SETTINGS_KEY = 'omegaratrace.settings';
 export const HI_KEY = 'omegaratrace.hi';
 export const HI_MAX = 8;
-export const DEFAULTS = Object.freeze({ master: 0.8, sfx: 1, music: 0.7, crt: true, invert: false, autofire: false, mute: false, vic: false });
+export const DEFAULTS = Object.freeze({ master: 0.8, sfx: 1, music: 0.7, crt: true, invert: false, autofire: false, mute: false, vic: false, difficulty: 'normal' });
 export const DEFAULT_HI = Object.freeze([
   { name: 'JES', score: 50000 }, { name: 'CAT', score: 30000 }, { name: 'MRM', score: 20000 }, { name: 'RAT', score: 12000 },
   { name: 'NIP', score: 8000 }, { name: 'TUN', score: 5000 }, { name: 'SPD', score: 3000 }, { name: 'ZZZ', score: 1000 },
@@ -19,7 +20,8 @@ export function sanitizeSettings(o) {
   o = o && typeof o === 'object' ? o : {};
   const b = (k) => (typeof o[k] === 'boolean' ? o[k] : DEFAULTS[k]);
   return { master: clamp01(o.master, DEFAULTS.master), sfx: clamp01(o.sfx, DEFAULTS.sfx), music: clamp01(o.music, DEFAULTS.music),
-    crt: b('crt'), invert: b('invert'), autofire: b('autofire'), mute: b('mute'), vic: b('vic') };
+    crt: b('crt'), invert: b('invert'), autofire: b('autofire'), mute: b('mute'), vic: b('vic'),
+    difficulty: DIFFICULTY.some((d) => d.id === o.difficulty) ? o.difficulty : DEFAULTS.difficulty };
 }
 export function loadSettings(storage) {
   try { const s = store(storage); return sanitizeSettings(s ? JSON.parse(s.getItem(SETTINGS_KEY)) : null); } catch { return sanitizeSettings(null); }

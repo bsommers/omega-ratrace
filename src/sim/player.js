@@ -12,6 +12,7 @@ export function makeShip() {
 export function respawnShip(g) {
   const s = g.ship;
   Object.assign(s, makeShip(), { invuln: TUNING.ship.invulnAfterDeath });
+  g.hull = g.hullMax; g.bus.emit('hull', { hull: g.hull, max: g.hullMax });
   g.fx('ring', s.x, s.y, { color: '#ff9b2e' });
 }
 

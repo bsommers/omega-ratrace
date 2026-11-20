@@ -73,3 +73,11 @@ test('screens and hud draw on every mode without throwing', () => {
   for (const m of ['title', 'play', 'pause', 'options', 'gameover']) { s.mode = m; s.pending = { score: 10, rank: -1 }; s.draw(ctx, 1); }
   s.mode = 'initials'; s.draw(ctx, 1); assert.ok(ctx.calls > 100);
 });
+test('options DIFFICULTY row cycles and wraps', () => {
+  const { s } = mk(); s.action('select'); s.action('pause'); s.action('down'); s.action('select');
+  for (let i = 0; i < 7; i++) s.action('down');
+  assert.equal(s.settings.difficulty ?? 'normal', 'normal'); assert.equal(s.difficultyText(), 'NORMAL (5 HITS)');
+  s.action('right'); assert.equal(s.settings.difficulty, 'easy'); s.action('right'); assert.equal(s.settings.difficulty, 'kitten');
+  s.action('right'); assert.equal(s.settings.difficulty, 'hard'); assert.equal(s.difficultyText(), 'HARD (3 HITS)');
+  s.action('left'); assert.equal(s.settings.difficulty, 'kitten');
+});

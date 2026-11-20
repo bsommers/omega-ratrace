@@ -34,6 +34,7 @@ This is a remake inspired by Omega Race. It contains no original assets: no art,
 - Mouse Hole enemies: droid mice, chaser rats, slow Commander Cheddar, Swiss cheese mines, and the unkillable Death Rat that hunts you 42 seconds into a wave.
 - Yarn bombs, tuna pickups, a x1 to x5 combo multiplier, and extra lives at 10,000 and 30,000 points.
 - 24 hand-authored waves, then seeded procedural waves that keep escalating.
+- Hull and difficulty: Colby takes several hits per life (HARD 3, NORMAL 5, EASY 8, KITTEN 13); pick it in Options or with `?difficulty=hard|normal|easy|kitten`.
 - VIC-20 retro mode (press `V`): the whole game redrawn at 232x130 in the 16-colour VIC-I palette with hard pixel edges.
 - Juice: particles, screen shake, hit-stop, glow, optional CRT scanlines, cat puns and taunts.
 - Zero assets and zero runtime dependencies: plain ES modules, no bundler needed to play.
