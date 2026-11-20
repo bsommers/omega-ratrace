@@ -32,6 +32,7 @@ This is a remake inspired by Omega Race. It contains no original assets: no art,
 | Pause | P or Esc |
 | Mute | M |
 | CRT filter | C |
+| VIC-20 retro mode | V |
 | Select | Enter |
 | Fullscreen | F |
 

@@ -2,6 +2,7 @@
 import { W, H, BOX, PALETTE, TUNING, KINDS } from '../core/defs.js';
 import { createParticles } from './particles.js';
 import { createBackground } from './background.js';
+import { createVicTarget, quantizeTarget, blitVic } from './vic.js';
 
 let art = null;
 try { art = await import('../art/vector.js'); } catch { art = null; }
@@ -21,6 +22,7 @@ export function createRenderer(canvas, { bus, settings } = {}) {
   const ctx = canvas.getContext('2d');
   const particles = createParticles(bus);
   const bg = createBackground(1);
+  let vic = !!(settings && settings.vic), vicT = null, vicScan = false;
   let crt = settings && settings.crt !== undefined ? !!settings.crt : true;
   let shakeMag = 0, shakeDur = 0, shakeT = 0;
   let flash = null; // {color,a,dur,t}
@@ -120,9 +122,10 @@ export function createRenderer(canvas, { bus, settings } = {}) {
     }
   }
 
-  function scene(c, game, alpha, ui) {
+  function scene(c, game, alpha, ui, ov) {
+    const sc = ov ? ov.s : scale, tx = ov ? 0 : ox, ty = ov ? 0 : oy;
     c.save();
-    c.setTransform(scale, 0, 0, scale, ox, oy);
+    c.setTransform(sc, 0, 0, sc, tx, ty);
     c.beginPath(); c.rect(0, 0, W, H); c.clip();
     let sx = 0, sy = 0;
     if (shakeT > 0) {
@@ -132,7 +135,7 @@ export function createRenderer(canvas, { bus, settings } = {}) {
     c.translate(sx, sy);
     drawWorld(c, game, alpha, ui);
     c.restore();
-    c.save(); c.setTransform(scale, 0, 0, scale, ox, oy); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    c.save(); c.setTransform(sc, 0, 0, sc, tx, ty); c.beginPath(); c.rect(0, 0, W, H); c.clip();
     overlay(c);
     if (ui) { if (typeof ui.screens === 'function') ui.screens(c); if (typeof ui.hud === 'function') ui.hud(c); }
     c.restore();
@@ -151,7 +154,13 @@ export function createRenderer(canvas, { bus, settings } = {}) {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    if (crt && ensureCRT()) {
+    if (vic && (vicT || (vicT = createVicTarget((w, h) => makeCanvas(canvas, w, h))))) {
+      vicT.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      vicT.ctx.fillStyle = '#000'; vicT.ctx.fillRect(0, 0, vicT.w, vicT.h);
+      scene(vicT.ctx, game, alpha, ui, { s: vicT.w / W });
+      quantizeTarget(vicT);
+      blitVic(ctx, vicT, ox, oy, W * scale, H * scale, vicScan);
+    } else if (crt && ensureCRT()) {
       offCtx.setTransform(1, 0, 0, 1, 0, 0);
       offCtx.fillStyle = '#000'; offCtx.fillRect(0, 0, off.width, off.height);
       scene(offCtx, game, alpha, ui);
@@ -173,6 +182,8 @@ export function createRenderer(canvas, { bus, settings } = {}) {
   return {
     draw, resize,
     setCRT(on) { crt = !!on; },
+    setVic(on) { vic = !!on; },
+    setVicScanlines(on) { vicScan = !!on; },
     shot() { return canvas.toDataURL ? canvas.toDataURL('image/png') : null; },
     particles, background: bg,
     destroy() { for (const u of unsubs) if (typeof u === 'function') u(); particles.destroy && particles.destroy(); },

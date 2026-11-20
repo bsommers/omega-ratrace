@@ -13,11 +13,12 @@ import { drawText } from './ui/font.js';
 
 const q = new URLSearchParams(location.search);
 const num = (k, d) => { const v = Number(q.get(k)); return q.has(k) && isFinite(v) ? v : d; };
-const P = { autostart: q.get('autostart') === '1', seed: num('seed', null), wave: Math.max(1, Math.floor(num('wave', 1))), bot: q.get('bot') === '1', debug: q.get('debug') === '1' };
+const P = { autostart: q.get('autostart') === '1', seed: num('seed', null), wave: Math.max(1, Math.floor(num('wave', 1))), bot: q.get('bot') === '1', debug: q.get('debug') === '1', vic: q.get('vic') === '1' };
 
 const canvas = document.getElementById('game');
 const bus = createBus();
 const settings = loadSettings();
+if (P.vic) settings.vic = true;
 let hi = loadHi();
 
 const renderer = createRenderer(canvas, { bus, settings });
@@ -31,6 +32,7 @@ function applySettings(s) {
   audio.setVolume({ master: s.master, sfx: s.sfx, music: s.music });
   audio.setMuted(!!s.mute);
   renderer.setCRT(!!s.crt);
+  renderer.setVic(!!s.vic);
   saveSettings(s);
 }
 
@@ -66,6 +68,7 @@ input.onAction((a) => {
   const text = screens.mode === 'initials';
   if (a === 'mute' && !text) { settings.mute = !settings.mute; applySettings(settings); return; }
   if (a === 'crt' && !text) { settings.crt = !settings.crt; applySettings(settings); return; }
+  if (a === 'vic' && !text) { settings.vic = !settings.vic; applySettings(settings); return; }
   if (a === 'fullscreen' && !text) { toggleFullscreen(); return; }
   screens.action(a);
 });

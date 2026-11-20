@@ -30,6 +30,7 @@ export function createScreens({ settings, hi, bus, cb = {} } = {}) {
     { label: 'CRT', value: () => (S.settings.crt ? 'ON' : 'OFF'), adjust: () => toggle('crt') },
     { label: 'AUTOFIRE', value: () => (S.settings.autofire ? 'ON' : 'OFF'), adjust: () => toggle('autofire') },
     { label: 'MUTE', value: () => (S.settings.mute ? 'ON' : 'OFF'), adjust: () => toggle('mute') },
+    { label: 'VIC-20 MODE', value: () => (S.settings.vic ? 'ON' : 'OFF'), adjust: () => toggle('vic') },
     { label: 'FULLSCREEN', act: () => cb.fullscreen && cb.fullscreen() },
     { label: 'BACK', act: () => S.back() },
   ]);

@@ -52,6 +52,7 @@ You start with **3 lives**. Touching an enemy, a cheese pellet or an armed mine,
 | Select / confirm | Enter | A | Tap |
 | Mute | M | | |
 | CRT scanlines on or off | C | | |
+| VIC-20 retro mode on or off | V | | |
 | Fullscreen | F | | |
 
 The touch controls appear automatically on touch devices. The page never needs pointer lock.

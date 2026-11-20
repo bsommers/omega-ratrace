@@ -1,14 +1,14 @@
 // Input: keyboard + Gamepad + touch -> game input (ARCHITECTURE.md §4/§9). Node-importable (no DOM at import time).
 // createInput(target) -> { poll(), onAction(fn), isTouch(), dispose() }
 // poll() returns { rot, thrust, fire, bomb, aim, pause } for the sim. Discrete UI actions are delivered to onAction listeners:
-// 'up' 'down' 'left' 'right' 'select' 'back' 'pause' 'mute' 'crt' 'fullscreen' 'bomb' and { char:'A' } / 'backspace'.
+// 'up' 'down' 'left' 'right' 'select' 'back' 'pause' 'mute' 'crt' 'vic' 'fullscreen' 'bomb' and { char:'A' } / 'backspace'.
 
 export const KEYMAP = Object.freeze({
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   Space: 'fire', KeyZ: 'fire', KeyX: 'bomb', ShiftLeft: 'bomb', ShiftRight: 'bomb',
 });
 export const ACTION_KEYS = Object.freeze({
-  Enter: 'select', NumpadEnter: 'select', Escape: 'pause', KeyP: 'pause', KeyM: 'mute', KeyC: 'crt', KeyF: 'fullscreen', Backspace: 'backspace',
+  Enter: 'select', NumpadEnter: 'select', Escape: 'pause', KeyP: 'pause', KeyM: 'mute', KeyC: 'crt', KeyV: 'vic', KeyF: 'fullscreen', Backspace: 'backspace',
 });
 
 /** Pure helper: gamepad snapshot -> { rot, thrust, aim, fire, bomb, start, up/down/left/right, select, back }. */
