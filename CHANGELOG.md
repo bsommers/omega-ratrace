@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-11-20
 
 - Hull: Colby now survives several hits per life. A damaging contact costs 1 hull (the Death Rat costs 2), grants 1.2 s of invulnerability, knocks Colby back and destroys only bullets, mines and crumbs (mice and rats bounce off). Hull 0 loses a life; hull refills on respawn; tuna restores 1 hull.
 - Difficulty levels: HARD (3 hits), NORMAL (5, default), EASY (8), KITTEN (13). Options row DIFFICULTY, shown on the title screen, saved in settings, `?difficulty=` URL override.
